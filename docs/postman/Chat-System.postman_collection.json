@@ -82,6 +82,46 @@
       }
     },
     {
+      "name": "Validate Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Token is valid', () => pm.expect(pm.response.json().valid).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_ana}}" }],
+        "url": "{{base_url}}/api/auth/validate"
+      }
+    },
+    {
+      "name": "Get Current User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Returns Ana', () => pm.expect(pm.response.json().username).to.eql('ana' + pm.collectionVariables.get('run_id')));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_ana}}" }],
+        "url": "{{base_url}}/api/users/me"
+      }
+    },
+    {
       "name": "Get Users",
       "event": [
         {
@@ -116,6 +156,26 @@
           { "key": "Content-Type", "value": "application/json" }
         ],
         "body": { "mode": "raw", "raw": "{\n  \"type\": \"DIRECT\",\n  \"participantIds\": [\"{{user_bob_id}}\"]\n}" },
+        "url": "{{base_url}}/api/conversations"
+      }
+    },
+    {
+      "name": "Get Conversations",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Contains the new conversation', () => pm.expect(pm.response.json().map(c => c.id)).to.include(pm.collectionVariables.get('conversation_id')));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_ana}}" }],
         "url": "{{base_url}}/api/conversations"
       }
     },
