@@ -9,7 +9,7 @@ import ro.unitbv.chatsystem.chat.entity.enums.ReceiptStatus;
 
 @Entity
 @Table(
-        name = "message_receits",
+        name = "message_receipts",
         uniqueConstraints = {
                 @UniqueConstraint(columnNames = {
                         "message_id", "user_id"
