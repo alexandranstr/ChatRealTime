@@ -1,0 +1,179 @@
+{
+  "info": {
+    "name": "Chat-System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080" },
+    { "key": "run_id", "value": "" },
+    { "key": "token_ana", "value": "" },
+    { "key": "token_bob", "value": "" },
+    { "key": "user_bob_id", "value": "" },
+    { "key": "conversation_id", "value": "" },
+    { "key": "message_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Register Ana",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('run_id', Date.now().toString().slice(-8));"] }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('token_ana', pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"ana{{run_id}}\",\n  \"email\": \"ana{{run_id}}@test.ro\",\n  \"password\": \"Pass123!\"\n}" },
+        "url": "{{base_url}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Register Bob",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('token_bob', pm.response.json().token);",
+              "pm.collectionVariables.set('user_bob_id', pm.response.json().userId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"bob{{run_id}}\",\n  \"email\": \"bob{{run_id}}@test.ro\",\n  \"password\": \"Pass123!\"\n}" },
+        "url": "{{base_url}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Login Ana",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('token_ana', pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"ana{{run_id}}\",\n  \"password\": \"Pass123!\"\n}" },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Get Users",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_ana}}" }],
+        "url": "{{base_url}}/api/users"
+      }
+    },
+    {
+      "name": "Create Conversation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('conversation_id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_ana}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"type\": \"DIRECT\",\n  \"participantIds\": [\"{{user_bob_id}}\"]\n}" },
+        "url": "{{base_url}}/api/conversations"
+      }
+    },
+    {
+      "name": "Send Message",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('message_id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_ana}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"clientMessageId\": \"{{$guid}}\",\n  \"content\": \"Salut!\"\n}" },
+        "url": "{{base_url}}/api/conversations/{{conversation_id}}/messages"
+      }
+    },
+    {
+      "name": "Get History",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_bob}}" }],
+        "url": "{{base_url}}/api/conversations/{{conversation_id}}/messages"
+      }
+    },
+    {
+      "name": "Update Receipt READ",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_bob}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"READ\"\n}" },
+        "url": "{{base_url}}/api/messages/{{message_id}}/receipt"
+      }
+    }
+  ]
+}
