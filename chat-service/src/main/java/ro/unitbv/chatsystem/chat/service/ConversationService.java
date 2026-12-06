@@ -176,7 +176,7 @@ public class ConversationService {
         return new ConversationResponse(
                 conversation.getId(),
                 conversation.getType(),
-                conversation.getName(),
+                conversation.getTitle(),
                 conversation.getCreatedBy(),
                 conversation.getCreatedAt(),
                 participantResponses

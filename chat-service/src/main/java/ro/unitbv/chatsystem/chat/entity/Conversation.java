@@ -18,7 +18,7 @@ public class Conversation {
     @Column(nullable = false)
     private ConversationType type;
 
-    private String name;
+    private String title;
 
     @Column(nullable = false, updatable = false)
     private UUID createdBy;
@@ -32,7 +32,7 @@ public class Conversation {
     public Conversation(ConversationType type, String name,
                         UUID createdBy) {
         this.type = type;
-        this.name = name;
+        this.title = name;
         this.createdBy = createdBy;
     }
 
@@ -53,12 +53,12 @@ public class Conversation {
         this.type = type;
     }
 
-    public String getName() {
-        return name;
+    public String getTitle() {
+        return title;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setTitle(String name) {
+        this.title = name;
     }
 
     public UUID getCreatedBy() {
