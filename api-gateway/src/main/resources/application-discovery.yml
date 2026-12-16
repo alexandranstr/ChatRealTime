@@ -6,10 +6,32 @@ spring:
           uri: lb://AUTH-SERVICE
           predicates:
             - Path=/api/auth/**,/api/users/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: authService
+                fallbackUri: forward:/fallback/auth-service
+            - name: Retry
+              args:
+                retries: 2
+                methods: GET
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+                series:
         - id: chat-service
           uri: lb://CHAT-SERVICE
           predicates:
             - Path=/api/conversations/**,/api/messages/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: chatService
+                fallbackUri: forward:/fallback/chat-service
+            - name: Retry
+              args:
+                retries: 2
+                methods: GET
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+                series:
         - id: chat-service-ws
           uri: lb:ws://CHAT-SERVICE
           predicates:
