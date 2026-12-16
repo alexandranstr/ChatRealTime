@@ -15,7 +15,11 @@ public class WebSocketConfig
     public void registerStompEndpoints(
             StompEndpointRegistry registry) {
 
+        UserHandshakeHandler handshakeHandler = new UserHandshakeHandler();
+
         registry.addEndpoint("/ws")
+                .setHandshakeHandler(handshakeHandler)
+                .addInterceptors(handshakeHandler)
                 .setAllowedOriginPatterns("*");
     }
 
