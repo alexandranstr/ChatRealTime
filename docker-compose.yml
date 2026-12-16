@@ -38,6 +38,17 @@ services:
     networks:
       - chat-network
 
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - chat-network
 
   eureka-server:
     build: ./eureka-server
@@ -113,9 +124,12 @@ services:
       SPRING_PROFILES_ACTIVE: ${GATEWAY_PROFILE:-static}
       JWT_SECRET: ${JWT_SECRET}
       EUREKA_URL: http://eureka-server:8761/eureka
+      REDIS_HOST: redis
     ports:
       - "8080:8080"
     depends_on:
+      redis:
+        condition: service_healthy
       auth-service:
         condition: service_healthy
       chat-service:
